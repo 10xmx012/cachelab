@@ -22,6 +22,46 @@ int is_mul(int M, int N, int A[N][M], int B[M][N], int C[N][N]);
 char mul_submit_desc[] = "Multiply submission";
 void mul_submit(int M, int N, int A[N][M], int B[M][N], int C[N][N])
 {
+    for (int j = 0; j + 7 < N; j += 8) {
+        for (int panel = 0; panel < M; panel += 8) {
+            for (int i = 0; i < N; ++i) {
+                int sum0 = panel == 0 ? 0 : C[i][j];
+                int sum1 = panel == 0 ? 0 : C[i][j + 1];
+                int sum2 = panel == 0 ? 0 : C[i][j + 2];
+                int sum3 = panel == 0 ? 0 : C[i][j + 3];
+                int sum4 = panel == 0 ? 0 : C[i][j + 4];
+                int sum5 = panel == 0 ? 0 : C[i][j + 5];
+                int sum6 = panel == 0 ? 0 : C[i][j + 6];
+                int sum7 = panel == 0 ? 0 : C[i][j + 7];
+                for (int k = panel; k < M && k < panel + 8; ++k) {
+                    int a = A[i][k];
+                    sum0 += a * B[k][j];
+                    sum1 += a * B[k][j + 1];
+                    sum2 += a * B[k][j + 2];
+                    sum3 += a * B[k][j + 3];
+                    sum4 += a * B[k][j + 4];
+                    sum5 += a * B[k][j + 5];
+                    sum6 += a * B[k][j + 6];
+                    sum7 += a * B[k][j + 7];
+                }
+                C[i][j] = sum0;
+                C[i][j + 1] = sum1;
+                C[i][j + 2] = sum2;
+                C[i][j + 3] = sum3;
+                C[i][j + 4] = sum4;
+                C[i][j + 5] = sum5;
+                C[i][j + 6] = sum6;
+                C[i][j + 7] = sum7;
+            }
+        }
+    }
+    for (int j = N - N % 8; j < N; ++j)
+        for (int i = 0; i < N; ++i) {
+            int sum = 0;
+            for (int k = 0; k < M; ++k)
+                sum += A[i][k] * B[k][j];
+            C[i][j] = sum;
+        }
 }
 
 /*
